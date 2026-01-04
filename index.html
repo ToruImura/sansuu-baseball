@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>⚾ さんすうベースボール ⚾</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&family=Kosugi+Maru&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #FF6B9D;
+            --secondary: #FEC7D7;
+            --accent: #FFE5B4;
+            --success: #A8E6CF;
+            --warning: #FFD93D;
+            --bg: #FFF5F7;
+            --text: #5D4E6D;
+            --shadow: rgba(255, 107, 157, 0.3);
+            --sky: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+            --grass: linear-gradient(180deg, #7EC850 0%, #A8E6A3 100%);
+            --koshiro: #4A90E2;
+            --kanna: #FF6B9D;
+        }
+        
+        body {
+            font-family: 'M PLUS Rounded 1c', 'Kosugi Maru', sans-serif;
+            background: var(--sky);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            overflow-x: hidden;
+            position: relative;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+        
+        html {
+            height: -webkit-fill-available;
+        }
+        
+        .clouds {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+            opacity: 0.7;
+            animation: float-cloud 60s linear infinite;
+        }
+        
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+        }
+        
+        .cloud-1 {
+            width: 100px;
+            height: 40px;
+            top: 10%;
+            left: -100px;
+        }
+        
+        .cloud-1::before {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            left: 10px;
+        }
+        
+        .cloud-1::after {
+            width: 60px;
+            height: 40px;
+            top: -15px;
+            right: 10px;
+        }
+        
+        @keyframes float-cloud {
+            from { transform: translateX(0); }
+            to { transform: translateX(calc(100vw + 200px)); }
+        }
+        
+        .grass-field {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background: var(--grass);
+            z-index: 0;
+        }
+        
+        .container {
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            padding: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* タイトル画面 */
+        #titleScreen {
+            text-align: center;
+            padding: 20px 15px;
+        }
+        
+        .game-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, #FF6B9D, #4A90E2, #FFD93D);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            animation: title-glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes title-glow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--primary) 0%, #FF8FAB 100%);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px var(--shadow);
+            transition: all 0.3s ease;
+            margin: 8px;
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            touch-action: manipulation;
+            min-height: 60px;
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+        
+        /* スコアボード */
+        .scoreboard {
+            background: white;
+            border-radius: 15px;
+            padding: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 20px var(--shadow);
+        }
+        
+        .scoreboard-title {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+        
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+        }
+        
+        .score-table th,
+        .score-table td {
+            padding: 8px 4px;
+            text-align: center;
+            border: 2px solid var(--bg);
+            font-weight: 700;
+        }
+        
+        .score-table th {
+            background: var(--bg);
+            font-size: 0.75rem;
+        }
+        
+        .score-table td {
+            font-size: 1rem;
+        }
+        
+        .player-koshiro {
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            color: var(--koshiro);
+        }
+        
+        .player-kanna {
+            background: linear-gradient(135deg, #FCE4EC 0%, #F8BBD0 100%);
+            color: var(--kanna);
+        }
+        
+        .current-inning {
+            background: var(--warning) !important;
+            font-weight: 900;
+            transform: scale(1.1);
+        }
+        
+        .game-status {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px;
+            background: var(--bg);
+            border-radius: 12px;
+            margin-top: 8px;
+        }
+        
+        .status-item {
+            text-align: center;
+        }
+        
+        .status-label {
+            font-size: 0.7rem;
+            color: var(--text);
+            opacity: 0.7;
+        }
+        
+        .status-value {
+            font-size: 1.2rem;
+            font-weight: 900;
+        }
+        
+        .inning-timer {
+            background: linear-gradient(135deg, var(--warning) 0%, #FFE66D 100%);
+            padding: 12px 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 12px;
+            box-shadow: 0 5px 15px rgba(255, 217, 61, 0.4);
+        }
+        
+        .inning-timer-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+        
+        .inning-timer-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--text);
+        }
+        
+        .inning-timer.warning {
+            background: linear-gradient(135deg, var(--primary) 0%, #FF8FAB 100%);
+            animation: timer-pulse 0.5s ease-in-out infinite;
+        }
+        
+        @keyframes timer-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .batting-now {
+            background: linear-gradient(135deg, var(--warning) 0%, #FFE66D 100%);
+            padding: 12px 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 12px;
+            box-shadow: 0 5px 15px rgba(255, 217, 61, 0.4);
+        }
+        
+        .batting-now-text {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--text);
+        }
+        
+        .bases-display {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 15px auto;
+        }
+        
+        .base-runner {
+            position: absolute;
+            width: 38px;
+            height: 38px;
+            background: white;
+            border: 3px solid var(--text);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transform: rotate(45deg);
+            transition: all 0.3s ease;
+        }
+        
+        .base-runner span {
+            transform: rotate(-45deg);
+        }
+        
+        .base-runner.occupied {
+            background: var(--warning);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--warning);
+        }
+        
+        .base-runner.first { top: 50%; right: 0; transform: translate(0, -50%) rotate(45deg); }
+        .base-runner.second { top: 0; left: 50%; transform: translate(-50%, 0) rotate(45deg); }
+        .base-runner.third { top: 50%; left: 0; transform: translate(0, -50%) rotate(45deg); }
+        .base-runner.home { bottom: 0; left: 50%; transform: translate(-50%, 0) rotate(45deg); }
+        
+        .base-runner.first.occupied { transform: translate(0, -50%) rotate(45deg) scale(1.15); }
+        .base-runner.second.occupied { transform: translate(-50%, 0) rotate(45deg) scale(1.15); }
+        .base-runner.third.occupied { transform: translate(0, -50%) rotate(45deg) scale(1.15); }
+        
+        .outs-display {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        
+        .out-circle {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #E0E0E0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.1rem;
+            color: #999;
+            transition: all 0.4s ease;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .out-circle.active {
+            background: linear-gradient(135deg, var(--primary), #FF8FAB);
+            color: white;
+            animation: out-pulse 0.6s ease;
+            box-shadow: 0 0 15px var(--primary);
+        }
+        
+        @keyframes out-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        /* ゲーム画面 */
+        #gameScreen {
+            display: none;
+        }
+        
+        .question-area {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 20px var(--shadow);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .timer-bar-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 20px 20px 0 0;
+            overflow: hidden;
+        }
+        
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, var(--warning) 50%, var(--primary) 100%);
+            transition: width 0.1s linear;
+        }
+        
+        .time-display {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        
+        .question {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--text);
+            margin: 20px 0;
+            animation: question-appear 0.5s ease-out;
+        }
+        
+        @keyframes question-appear {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .input-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        #answerInput {
+            width: 160px;
+            height: 80px;
+            font-size: 3rem;
+            font-weight: 800;
+            text-align: center;
+            border: 4px solid var(--secondary);
+            border-radius: 20px;
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            transition: all 0.3s ease;
+            touch-action: manipulation;
+        }
+        
+        #answerInput:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--shadow);
+        }
+        
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 5px;
+        }
+        
+        .num-btn {
+            background: linear-gradient(135deg, #FFF 0%, var(--bg) 100%);
+            border: 3px solid var(--secondary);
+            padding: 20px 15px;
+            font-size: 1.8rem;
+            font-weight: 800;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            color: var(--text);
+            touch-action: manipulation;
+            min-height: 60px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .num-btn:active {
+            transform: scale(0.95);
+            background: var(--secondary);
+        }
+        
+        .num-btn.wide {
+            grid-column: span 2;
+        }
+        
+        .num-btn.submit {
+            background: linear-gradient(135deg, var(--primary) 0%, #FF8FAB 100%);
+            color: white;
+            border-color: var(--primary);
+            font-size: 1.5rem;
+        }
+        
+        .num-btn.clear {
+            background: linear-gradient(135deg, var(--warning) 0%, #FFE66D 100%);
+            border-color: var(--warning);
+        }
+        
+        /* バッティングエリア */
+        .batting-area {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            margin: 15px auto;
+            background: linear-gradient(180deg, #87CEEB 0%, #A8E6A3 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px var(--shadow);
+        }
+        
+        .stadium-bg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: var(--grass);
+        }
+        
+        .batter-box {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+        
+        .batter {
+            font-size: 4rem;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+        }
+        
+        .batter.ready {
+            animation: batter-ready 2s ease-in-out infinite;
+        }
+        
+        @keyframes batter-ready {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(-5deg); }
+        }
+        
+        .batter.swing {
+            animation: bat-swing 0.3s ease-out;
+        }
+        
+        @keyframes bat-swing {
+            0% { transform: rotate(-10deg); }
+            50% { transform: rotate(90deg); }
+            100% { transform: rotate(45deg); }
+        }
+        
+        .ball {
+            position: absolute;
+            font-size: 1.5rem;
+            z-index: 20;
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.3));
+            display: none;
+        }
+        
+        .ball.fly {
+            display: block;
+            animation: ball-fly 1.5s ease-out forwards;
+        }
+        
+        @keyframes ball-fly {
+            0% {
+                bottom: 100px;
+                left: 50%;
+                transform: translate(-50%, 0) scale(1);
+                opacity: 1;
+            }
+            50% {
+                bottom: 250px;
+                transform: translate(-50%, -100px) scale(1.5);
+            }
+            100% {
+                bottom: 350px;
+                left: 20%;
+                transform: translate(-50%, -150px) scale(0.5);
+                opacity: 0;
+            }
+        }
+        
+        .ball.homerun {
+            animation: ball-homerun 2s ease-out forwards;
+        }
+        
+        @keyframes ball-homerun {
+            0% {
+                bottom: 100px;
+                left: 50%;
+                transform: translate(-50%, 0) scale(1);
+                opacity: 1;
+            }
+            30% {
+                bottom: 300px;
+                transform: translate(-50%, -150px) scale(2);
+            }
+            100% {
+                bottom: 500px;
+                left: 10%;
+                transform: translate(-50%, -300px) scale(0.3);
+                opacity: 0;
+            }
+        }
+        
+        .ball.grounder {
+            animation: ball-grounder 1s ease-out forwards;
+        }
+        
+        @keyframes ball-grounder {
+            0% {
+                bottom: 80px;
+                left: 50%;
+                transform: translate(-50%, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                bottom: 80px;
+                left: 20%;
+                transform: translate(-50%, 0) scale(0.5);
+                opacity: 0;
+            }
+        }
+        
+        /* 結果画面 */
+        #resultScreen {
+            display: none;
+            text-align: center;
+            padding: 20px 15px;
+        }
+        
+        .result-box {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            box-shadow: 0 8px 20px var(--shadow);
+            margin-bottom: 15px;
+        }
+        
+        .result-title {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+        
+        .winner-koshiro {
+            background: linear-gradient(45deg, var(--koshiro), #64B5F6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .winner-kanna {
+            background: linear-gradient(45deg, var(--kanna), #FF8FAB);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .final-score {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+        
+        .player-final-score {
+            text-align: center;
+            padding: 15px;
+            border-radius: 15px;
+            flex: 1;
+            margin: 0 8px;
+        }
+        
+        .player-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        
+        .player-score {
+            font-size: 3rem;
+            font-weight: 900;
+        }
+        
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(1080deg);
+                opacity: 0;
+            }
+        }
+        
+        .result-feedback {
+            position: fixed;
+            top: 25%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            font-weight: 900;
+            z-index: 999;
+            animation: feedback-appear 0.6s ease-out;
+            text-shadow: 0 0 20px currentColor;
+            pointer-events: none;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+        }
+        
+        @keyframes feedback-appear {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.3);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .homerun { color: #FFD700; }
+        .triple { color: #FF6B9D; }
+        .double { color: #A8E6CF; }
+        .single { color: #87CEEB; }
+        .out { color: #999; }
+    </style>
+</head>
+<body>
+    <div class="clouds">
+        <div class="cloud cloud-1"></div>
+    </div>
+    <div class="grass-field"></div>
+    
+    <div class="container">
+        <!-- タイトル画面 -->
+        <div id="titleScreen">
+            <h1 class="game-title">⚾ さんすうベースボール ⚾</h1>
+            <p class="subtitle">2にん たいせん - 3かいまで</p>
+            <div style="font-size: 6rem; margin: 30px 0;">👦👧⚾</div>
+            <button class="btn" onclick="startGame()">しあい スタート！</button>
+        </div>
+
+        <!-- ゲーム画面 -->
+        <div id="gameScreen">
+            <!-- スコアボード -->
+            <div class="scoreboard">
+                <div class="scoreboard-title">⚾ スコアボード ⚾</div>
+                <table class="score-table">
+                    <thead>
+                        <tr>
+                            <th>プレイヤー</th>
+                            <th>1かい</th>
+                            <th>2かい</th>
+                            <th>3かい</th>
+                            <th>ごうけい</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="player-koshiro">
+                            <td><strong>Koshiro</strong></td>
+                            <td id="koshiro-1">-</td>
+                            <td id="koshiro-2">-</td>
+                            <td id="koshiro-3">-</td>
+                            <td id="koshiro-total">0</td>
+                        </tr>
+                        <tr class="player-kanna">
+                            <td><strong>Kanna</strong></td>
+                            <td id="kanna-1">-</td>
+                            <td id="kanna-2">-</td>
+                            <td id="kanna-3">-</td>
+                            <td id="kanna-total">0</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="game-status">
+                    <div class="status-item">
+                        <div class="status-label">イニング</div>
+                        <div class="status-value" id="inningDisplay">1かい</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">こうしゅ</div>
+                        <div class="status-value" id="sideDisplay">おもて</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- イニングタイマー -->
+            <div class="inning-timer" id="inningTimer">
+                <div class="inning-timer-label">イニング のこり じかん</div>
+                <div class="inning-timer-value" id="inningTimerValue">30</div>
+            </div>
+
+            <!-- 打席表示 -->
+            <div class="batting-now">
+                <div class="batting-now-text" id="battingNow">Koshiro のばん！</div>
+            </div>
+
+            <!-- アウトカウント -->
+            <div class="outs-display">
+                <div class="out-circle" id="out1">O</div>
+                <div class="out-circle" id="out2">O</div>
+                <div class="out-circle" id="out3">O</div>
+            </div>
+
+            <!-- ランナー表示 -->
+            <div class="bases-display">
+                <div class="base-runner second" id="runner2"><span>2</span></div>
+                <div class="base-runner third" id="runner3"><span>3</span></div>
+                <div class="base-runner first" id="runner1"><span>1</span></div>
+                <div class="base-runner home" id="runnerHome"><span>H</span></div>
+            </div>
+
+            <!-- 問題エリア -->
+            <div class="question-area">
+                <div class="timer-bar-container">
+                    <div class="timer-bar" id="timerBar"></div>
+                </div>
+                <div class="time-display" id="timeDisplay">10.0s</div>
+                <div class="question" id="question">5 + 3 = ?</div>
+                <div class="input-area">
+                    <input type="number" id="answerInput" min="0" max="99" readonly>
+                </div>
+                <div class="numpad">
+                    <button class="num-btn" onclick="inputNumber(7)">7</button>
+                    <button class="num-btn" onclick="inputNumber(8)">8</button>
+                    <button class="num-btn" onclick="inputNumber(9)">9</button>
+                    <button class="num-btn" onclick="inputNumber(4)">4</button>
+                    <button class="num-btn" onclick="inputNumber(5)">5</button>
+                    <button class="num-btn" onclick="inputNumber(6)">6</button>
+                    <button class="num-btn" onclick="inputNumber(1)">1</button>
+                    <button class="num-btn" onclick="inputNumber(2)">2</button>
+                    <button class="num-btn" onclick="inputNumber(3)">3</button>
+                    <button class="num-btn clear" onclick="clearInput()">けす</button>
+                    <button class="num-btn" onclick="inputNumber(0)">0</button>
+                    <button class="num-btn submit" onclick="submitAnswer()">うつ！</button>
+                </div>
+            </div>
+
+            <!-- バッティングエリア -->
+            <div class="batting-area">
+                <div class="stadium-bg"></div>
+                <div class="batter-box">
+                    <div class="batter ready" id="batterSprite">🏏</div>
+                </div>
+                <div class="ball" id="ball">⚾</div>
+            </div>
+        </div>
+
+        <!-- 結果画面 -->
+        <div id="resultScreen">
+            <div class="result-box">
+                <div class="result-title" id="winnerAnnounce">🎉 しあい しゅうりょう！ 🎉</div>
+                
+                <div class="final-score">
+                    <div class="player-final-score player-koshiro">
+                        <div class="player-name">Koshiro</div>
+                        <div class="player-score" id="koshiroFinalScore">0</div>
+                    </div>
+                    <div class="player-final-score player-kanna">
+                        <div class="player-name">Kanna</div>
+                        <div class="player-score" id="kannaFinalScore">0</div>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="startGame()">もういちど</button>
+                <button class="btn" style="background: linear-gradient(135deg, var(--success) 0%, #B2F5EA 100%);" onclick="backToTitle()">タイトルへ</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration"></div>
+
+    <script>
+        // ゲーム状態
+        let gameState = {
+            inning: 1,
+            side: 'top', // top=表(Koshiro), bottom=裏(Kanna)
+            outs: 0,
+            bases: [false, false, false], // 1塁、2塁、3塁
+            scores: {
+                koshiro: [0, 0, 0], // 各イニングの得点
+                kanna: [0, 0, 0]
+            },
+            currentScore: 0, // 現在のイニングスコア
+            inningTimeLeft: 30 // イニングの残り時間（秒）
+        };
+        
+        let currentQuestion = { a: 0, b: 0, answer: 0 };
+        let startTime = 0;
+        let timerInterval = null;
+        let inningTimerInterval = null;
+        
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            switch(type) {
+                case 'bat':
+                    oscillator.frequency.setValueAtTime(150, audioContext.currentTime);
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.1);
+                    break;
+                case 'homerun':
+                    for(let i = 0; i < 3; i++) {
+                        setTimeout(() => {
+                            const osc = audioContext.createOscillator();
+                            const gain = audioContext.createGain();
+                            osc.connect(gain);
+                            gain.connect(audioContext.destination);
+                            osc.frequency.setValueAtTime(800 + i * 200, audioContext.currentTime);
+                            gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+                            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                            osc.start(audioContext.currentTime);
+                            osc.stop(audioContext.currentTime + 0.3);
+                        }, i * 100);
+                    }
+                    break;
+                case 'hit':
+                    oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+                    gainNode.gain.setValueAtTime(0.25, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.15);
+                    break;
+                case 'out':
+                    oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                    break;
+                case 'input':
+                    oscillator.frequency.setValueAtTime(500, audioContext.currentTime);
+                    gainNode.gain.setValueAtTime(0.08, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.05);
+                    break;
+            }
+        }
+
+        function startGame() {
+            // ゲーム状態初期化
+            gameState = {
+                inning: 1,
+                side: 'top',
+                outs: 0,
+                bases: [false, false, false],
+                scores: {
+                    koshiro: [0, 0, 0],
+                    kanna: [0, 0, 0]
+                },
+                currentScore: 0,
+                inningTimeLeft: 30
+            };
+            
+            document.getElementById('titleScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            
+            updateScoreboard();
+            updateBases();
+            updateOuts();
+            startInningTimer();
+            nextQuestion();
+        }
+
+        function startInningTimer() {
+            gameState.inningTimeLeft = 30;
+            updateInningTimer();
+            
+            if (inningTimerInterval) clearInterval(inningTimerInterval);
+            
+            inningTimerInterval = setInterval(() => {
+                gameState.inningTimeLeft--;
+                updateInningTimer();
+                
+                if (gameState.inningTimeLeft <= 0) {
+                    clearInterval(inningTimerInterval);
+                    clearInterval(timerInterval);
+                    handleInningTimeout();
+                }
+            }, 1000);
+        }
+        
+        function updateInningTimer() {
+            const timerElement = document.getElementById('inningTimerValue');
+            const timerContainer = document.getElementById('inningTimer');
+            
+            timerElement.textContent = gameState.inningTimeLeft;
+            
+            // 10秒以下で警告色
+            if (gameState.inningTimeLeft <= 10) {
+                timerContainer.classList.add('warning');
+            } else {
+                timerContainer.classList.remove('warning');
+            }
+        }
+        
+        function handleInningTimeout() {
+            showFeedback('⏰ OUT!', 'out');
+            playSound('out');
+            
+            setTimeout(() => {
+                changeInning();
+            }, 1500);
+        }
+
+        function getCurrentPlayer() {
+            return gameState.side === 'top' ? 'koshiro' : 'kanna';
+        }
+
+        function nextQuestion() {
+            const player = getCurrentPlayer();
+            
+            // Koshiroは2桁、Kannaは1桁
+            if (player === 'koshiro') {
+                currentQuestion.a = Math.floor(Math.random() * 90) + 10; // 10-99
+                currentQuestion.b = Math.floor(Math.random() * 90) + 10; // 10-99
+            } else {
+                currentQuestion.a = Math.floor(Math.random() * 10); // 0-9
+                currentQuestion.b = Math.floor(Math.random() * 10); // 0-9
+            }
+            
+            currentQuestion.answer = currentQuestion.a + currentQuestion.b;
+            
+            document.getElementById('question').textContent = `${currentQuestion.a} + ${currentQuestion.b} = ?`;
+            document.getElementById('answerInput').value = '';
+            
+            // 打席表示更新
+            const playerName = player === 'koshiro' ? 'Koshiro' : 'Kanna';
+            document.getElementById('battingNow').textContent = `${playerName} のばん！`;
+            
+            startTime = Date.now();
+            startTimer();
+        }
+
+        function startTimer() {
+            const timerBar = document.getElementById('timerBar');
+            const timeDisplay = document.getElementById('timeDisplay');
+            const maxTime = 10000;
+            
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                const remaining = Math.max(0, maxTime - elapsed);
+                const percentage = (remaining / maxTime) * 100;
+                const seconds = (remaining / 1000).toFixed(1);
+                
+                timerBar.style.width = percentage + '%';
+                timeDisplay.textContent = seconds + 's';
+                
+                if (remaining === 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 100);
+        }
+
+        function inputNumber(num) {
+            const input = document.getElementById('answerInput');
+            const currentValue = input.value;
+            const maxLength = getCurrentPlayer() === 'koshiro' ? 3 : 2;
+            
+            if (currentValue.length < maxLength) {
+                input.value = currentValue + num;
+                playSound('input');
+            }
+        }
+
+        function clearInput() {
+            document.getElementById('answerInput').value = '';
+            playSound('input');
+        }
+
+        function swingBat() {
+            const batter = document.getElementById('batterSprite');
+            batter.classList.remove('ready');
+            batter.classList.add('swing');
+            playSound('bat');
+            
+            setTimeout(() => {
+                batter.classList.remove('swing');
+                batter.classList.add('ready');
+            }, 300);
+        }
+
+        function hitBall(type) {
+            const ball = document.getElementById('ball');
+            ball.classList.remove('fly', 'homerun', 'grounder');
+            ball.style.display = 'none';
+            
+            setTimeout(() => {
+                ball.style.display = 'block';
+                ball.classList.add(type);
+                
+                setTimeout(() => {
+                    ball.classList.remove(type);
+                    ball.style.display = 'none';
+                }, type === 'homerun' ? 2000 : 1500);
+            }, 50);
+        }
+
+        function submitAnswer() {
+            const userAnswer = parseInt(document.getElementById('answerInput').value);
+            
+            if (isNaN(userAnswer)) {
+                playSound('out');
+                return;
+            }
+            
+            swingBat();
+            clearInterval(timerInterval);
+            const elapsedTime = (Date.now() - startTime) / 1000;
+            
+            setTimeout(() => {
+                if (userAnswer === currentQuestion.answer) {
+                    handleCorrectAnswer(elapsedTime);
+                } else {
+                    handleWrongAnswer();
+                }
+            }, 150);
+        }
+
+        function handleCorrectAnswer(time) {
+            let hitType = 0; // 1=ヒット, 2=2塁打, 3=3塁打, 4=ホームラン
+            let emoji = '';
+            let message = '';
+            let ballType = '';
+            
+            if (time <= 2) {
+                hitType = 4;
+                ballType = 'homerun';
+                emoji = '⭐';
+                message = `${emoji} ホームラン！！${emoji}`;
+                hitBall('homerun');
+                createConfetti(100);
+                playSound('homerun');
+            } else if (time <= 5) {
+                hitType = 3;
+                ballType = 'fly';
+                emoji = '🌟';
+                message = `${emoji} 3るいだ！`;
+                hitBall('fly');
+                createConfetti(60);
+                playSound('hit');
+            } else if (time <= 7) {
+                hitType = 2;
+                ballType = 'fly';
+                emoji = '💫';
+                message = `${emoji} 2るいだ！`;
+                hitBall('fly');
+                createConfetti(40);
+                playSound('hit');
+            } else if (time <= 10) {
+                hitType = 1;
+                ballType = 'grounder';
+                emoji = '✨';
+                message = `${emoji} ヒット！`;
+                hitBall('grounder');
+                createConfetti(20);
+                playSound('hit');
+            }
+            
+            showFeedback(message, hitType === 4 ? 'homerun' : hitType === 3 ? 'triple' : hitType === 2 ? 'double' : 'single');
+            
+            // ランナー進塁と得点計算
+            const runsScored = advanceRunners(hitType);
+            gameState.currentScore += runsScored;
+            
+            updateBases();
+            updateScoreboard();
+            
+            setTimeout(() => {
+                nextQuestion();
+            }, 2000);
+        }
+
+        function advanceRunners(bases) {
+            let runs = 0;
+            
+            // ホームランの場合
+            if (bases === 4) {
+                // 全ランナーホームイン + バッター
+                runs = 1 + gameState.bases.filter(b => b).length;
+                gameState.bases = [false, false, false];
+                return runs;
+            }
+            
+            // それ以外のヒット
+            const newBases = [false, false, false];
+            
+            // 既存のランナーを進める
+            for (let i = 2; i >= 0; i--) {
+                if (gameState.bases[i]) {
+                    const newPos = i + bases;
+                    if (newPos >= 3) {
+                        runs++; // ホームイン
+                    } else {
+                        newBases[newPos] = true;
+                    }
+                }
+            }
+            
+            // バッターを塁に出す
+            if (bases <= 3) {
+                newBases[bases - 1] = true;
+            }
+            
+            gameState.bases = newBases;
+            return runs;
+        }
+
+        function handleWrongAnswer() {
+            gameState.outs++;
+            showFeedback('❌ 三振！アウト！', 'out');
+            playSound('out');
+            updateOuts();
+            
+            if (gameState.outs >= 3) {
+                setTimeout(changeInning, 1500);
+            } else {
+                setTimeout(nextQuestion, 1500);
+            }
+        }
+
+        function handleTimeout() {
+            gameState.outs++;
+            showFeedback('⏰ OUT!', 'out');
+            playSound('out');
+            updateOuts();
+            
+            if (gameState.outs >= 3) {
+                setTimeout(changeInning, 1500);
+            } else {
+                setTimeout(nextQuestion, 1500);
+            }
+        }
+
+        function changeInning() {
+            // イニングタイマー停止
+            if (inningTimerInterval) clearInterval(inningTimerInterval);
+            
+            // 現在のイニングの得点を記録
+            const player = getCurrentPlayer();
+            gameState.scores[player][gameState.inning - 1] = gameState.currentScore;
+            gameState.currentScore = 0;
+            
+            // アウトカウントとランナーをリセット
+            gameState.outs = 0;
+            gameState.bases = [false, false, false];
+            
+            if (gameState.side === 'top') {
+                // 表から裏へ
+                gameState.side = 'bottom';
+                showFeedback('🔄 こうたい！Kanna のこうげき！', 'double');
+            } else {
+                // 裏から次のイニングの表へ
+                gameState.inning++;
+                gameState.side = 'top';
+                
+                if (gameState.inning > 3) {
+                    // 試合終了
+                    setTimeout(showResults, 1500);
+                    return;
+                } else {
+                    showFeedback(`🔄 ${gameState.inning}かい おもて！Koshiro のこうげき！`, 'double');
+                }
+            }
+            
+            updateScoreboard();
+            updateBases();
+            updateOuts();
+            
+            setTimeout(() => {
+                startInningTimer();
+                nextQuestion();
+            }, 2000);
+        }
+
+        function updateScoreboard() {
+            // イニング別スコア更新
+            for (let i = 1; i <= 3; i++) {
+                const koshiroScore = gameState.scores.koshiro[i - 1];
+                const kannaScore = gameState.scores.kanna[i - 1];
+                
+                document.getElementById(`koshiro-${i}`).textContent = koshiroScore > 0 ? koshiroScore : '-';
+                document.getElementById(`kanna-${i}`).textContent = kannaScore > 0 ? kannaScore : '-';
+                
+                // 現在のイニングをハイライト
+                const koshiroCell = document.getElementById(`koshiro-${i}`);
+                const kannaCell = document.getElementById(`kanna-${i}`);
+                
+                koshiroCell.classList.remove('current-inning');
+                kannaCell.classList.remove('current-inning');
+                
+                if (i === gameState.inning) {
+                    if (gameState.side === 'top') {
+                        koshiroCell.classList.add('current-inning');
+                    } else {
+                        kannaCell.classList.add('current-inning');
+                    }
+                }
+            }
+            
+            // 合計スコア更新
+            const koshiroTotal = gameState.scores.koshiro.reduce((a, b) => a + b, 0) + 
+                                (getCurrentPlayer() === 'koshiro' ? gameState.currentScore : 0);
+            const kannaTotal = gameState.scores.kanna.reduce((a, b) => a + b, 0) + 
+                              (getCurrentPlayer() === 'kanna' ? gameState.currentScore : 0);
+            
+            document.getElementById('koshiro-total').textContent = koshiroTotal;
+            document.getElementById('kanna-total').textContent = kannaTotal;
+            
+            // イニング・攻守表示
+            document.getElementById('inningDisplay').textContent = `${gameState.inning}かい`;
+            document.getElementById('sideDisplay').textContent = gameState.side === 'top' ? 'おもて' : 'うら';
+        }
+
+        function updateBases() {
+            document.getElementById('runner1').classList.toggle('occupied', gameState.bases[0]);
+            document.getElementById('runner2').classList.toggle('occupied', gameState.bases[1]);
+            document.getElementById('runner3').classList.toggle('occupied', gameState.bases[2]);
+        }
+
+        function updateOuts() {
+            for (let i = 1; i <= 3; i++) {
+                const outElement = document.getElementById(`out${i}`);
+                outElement.classList.toggle('active', i <= gameState.outs);
+            }
+        }
+
+        function showFeedback(message, className) {
+            const feedback = document.createElement('div');
+            feedback.className = `result-feedback ${className}`;
+            feedback.textContent = message;
+            document.body.appendChild(feedback);
+            
+            setTimeout(() => {
+                feedback.remove();
+            }, 1500);
+        }
+
+        function createConfetti(count) {
+            const celebration = document.getElementById('celebration');
+            const colors = ['#FF6B9D', '#4A90E2', '#FFD93D', '#A8E6CF', '#FEC7D7', '#87CEEB'];
+            const shapes = ['●', '■', '▲', '★', '♥', '◆'];
+            
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.color = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                confetti.style.animationDuration = (2 + Math.random()) + 's';
+                celebration.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            clearInterval(inningTimerInterval);
+            
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            
+            const koshiroTotal = gameState.scores.koshiro.reduce((a, b) => a + b, 0);
+            const kannaTotal = gameState.scores.kanna.reduce((a, b) => a + b, 0);
+            
+            document.getElementById('koshiroFinalScore').textContent = koshiroTotal;
+            document.getElementById('kannaFinalScore').textContent = kannaTotal;
+            
+            const winnerElement = document.getElementById('winnerAnnounce');
+            
+            if (koshiroTotal > kannaTotal) {
+                winnerElement.innerHTML = '🎉 <span class="winner-koshiro">Koshiro のかち！</span> 🎉';
+            } else if (kannaTotal > koshiroTotal) {
+                winnerElement.innerHTML = '🎉 <span class="winner-kanna">Kanna のかち！</span> 🎉';
+            } else {
+                winnerElement.textContent = '🎉 ひきわけ！ 🎉';
+            }
+            
+            createConfetti(200);
+        }
+
+        function backToTitle() {
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('titleScreen').style.display = 'block';
+        }
+
+        // キーボード対応
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('gameScreen').style.display !== 'block') return;
+            
+            if (e.key >= '0' && e.key <= '9') {
+                inputNumber(parseInt(e.key));
+            } else if (e.key === 'Enter') {
+                submitAnswer();
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                e.preventDefault();
+                clearInput();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('titleScreen').style.display = 'block';
+        });
+    </script>
+</body>
+</html>
